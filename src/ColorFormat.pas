@@ -31,9 +31,9 @@ type
     /// <returns>rgb(r, g, b) 형식 문자열 (예: rgb(255, 128, 64))</returns>
     class function CssRgb(const AColor: TColor): string; static;
 
-    /// <summary>Delphi TColor 리터럴 표기로 변환한다.</summary>
+    /// <summary>Delphi 색 표기로 변환한다. 등록된 색 이름이 있으면 이름, 없으면 $00BBGGRR 리터럴.</summary>
     /// <param name="AColor">대상 색상</param>
-    /// <returns>$00BBGGRR 형식 문자열 (예: $004080FF)</returns>
+    /// <returns>예: clWhite 또는 $004080FF</returns>
     class function DelphiHex(const AColor: TColor): string; static;
 
     /// <summary>HTML/CSS 16진 표기로 변환한다.</summary>
@@ -68,10 +68,8 @@ end;
 
 class function TColorFormat.DelphiHex(const AColor: TColor): string;
 begin
-  // TColor의 하위 24비트는 $00BBGGRR 순서다.
-  var LRgb := ColorToRGB(AColor);
-  Result := Format('$00%.2X%.2X%.2X',
-    [GetBValue(LRgb), GetGValue(LRgb), GetRValue(LRgb)]);
+  // 등록된 색 이름이 있으면 이름(clWhite, clBlack 등), 없으면 $00BBGGRR 리터럴을 반환한다.
+  Result := ColorToString(AColor);
 end;
 
 class function TColorFormat.HtmlHex(const AColor: TColor): string;

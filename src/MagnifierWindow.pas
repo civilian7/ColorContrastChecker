@@ -156,9 +156,41 @@ begin
   FSrcPoint := ACursor;
   FColor := AColor;
 
-  // 커서 우하로 오프셋해 표시(활성·캡처에 영향 주지 않도록 SWP_NOACTIVATE).
-  SetWindowPos(Handle, HWND_TOPMOST, ACursor.X + MAG_OFFSET, ACursor.Y + MAG_OFFSET,
-    MAG_DIAM, MAG_DIAM, SWP_NOACTIVATE or SWP_SHOWWINDOW);
+  // 커서가 있는 모니터의 경계(음수 좌표·멀티 모니터 포함) — VCL TMonitor로 읽는다.
+  var LMonitor := Screen.MonitorFromPoint(ACursor);
+  var LMinX := LMonitor.Left;
+  var LMinY := LMonitor.Top;
+  var LMaxX := LMonitor.Left + LMonitor.Width - MAG_DIAM;
+  var LMaxY := LMonitor.Top + LMonitor.Height - MAG_DIAM;
+
+  // 기본은 커서 우하단. 공간이 부족하면 좌/상으로 뒤집고, 그래도 넘치면 경계로 보정한다.
+  // (오프셋이 확대 원본 영역보다 크므로 좌/상으로 뒤집어도 돋보기가 원본을 가리지 않는다.)
+  var LX := ACursor.X + MAG_OFFSET;
+  var LY := ACursor.Y + MAG_OFFSET;
+
+  if LX > LMaxX then
+  begin
+    LX := ACursor.X - MAG_OFFSET - MAG_DIAM;
+  end;
+
+  if LY > LMaxY then
+  begin
+    LY := ACursor.Y - MAG_OFFSET - MAG_DIAM;
+  end;
+
+  if LX < LMinX then
+  begin
+    LX := LMinX;
+  end;
+
+  if LY < LMinY then
+  begin
+    LY := LMinY;
+  end;
+
+  // 활성·캡처에 영향 주지 않도록 SWP_NOACTIVATE.
+  SetWindowPos(Handle, HWND_TOPMOST, LX, LY, MAG_DIAM, MAG_DIAM,
+    SWP_NOACTIVATE or SWP_SHOWWINDOW);
   Invalidate;
   Update;   // 즉시 다시 그려 커서를 부드럽게 따라가도록
 end;
