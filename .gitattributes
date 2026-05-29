@@ -1,0 +1,9 @@
+# Delphi 소스: CRLF 유지 (UTF-8 BOM은 그대로 보존됨)
+*.pas   text eol=crlf
+*.dpr   text eol=crlf
+*.dproj text eol=crlf
+*.dfm   text eol=crlf
+
+# 바이너리: 변환 금지
+*.res   binary
+*.exe   binary
